@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ice-Breaking: Lampu Lucu Fullscreen</title>
+<style>
+  html, body{
+    margin:0;
+    padding:0;
+    height:100%;
+    background:#0e1a2a;
+    font-family:sans-serif;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .container{
+    text-align:center;
+    width:100%;
+  }
+  h1{
+    font-size:3em;
+    margin-bottom:10px;
+  }
+  p{
+    font-size:1.5em;
+    margin-bottom:30px;
+  }
+  .board{
+    display:flex;
+    gap:50px;
+    justify-content:center;
+    margin-bottom:30px;
+    flex-wrap:wrap;
+  }
+  .lamp{
+    width:200px;
+    height:200px;
+    border-radius:50%;
+    background:#222;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    box-shadow: inset 0 -15px 40px rgba(0,0,0,0.6);
+    transition: transform 0.3s ease;
+  }
+  .lamp.active{
+    animation: pulse 0.6s infinite alternate;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.15); }
+  }
+  .core{
+    width:70%;
+    height:70%;
+    border-radius:50%;
+    background:#111;
+    transition: all .2s ease;
+  }
+  .lamp.red.active .core{
+    background: radial-gradient(circle, #ffcccc, #ff3333);
+    box-shadow: 0 0 60px rgba(255,50,50,0.9);
+  }
+  .lamp.yellow.active .core{
+    background: radial-gradient(circle, #fff6cc, #ffdd33);
+    box-shadow: 0 0 60px rgba(255,220,50,0.9);
+  }
+  .lamp.green.active .core{
+    background: radial-gradient(circle, #ccffcc, #33ff66);
+    box-shadow: 0 0 60px rgba(50,255,100,0.9);
+  }
+  .buttons button{
+    padding:15px 25px;
+    margin:10px;
+    cursor:pointer;
+    border:none;
+    border-radius:8px;
+    background:#333;
+    color:white;
+    font-size:1.2em;
+    transition: background 0.2s;
+  }
+  .buttons button:hover{
+    background:#444;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎮 Lampu Lucu Interaktif</h1>
+  <p>1 = Merah 🔴 | 2 = Kuning 🟡 | 3 = Hijau 🟢 | 0 / Spasi = Matikan</p>
+  
+  <div class="board" id="board">
+    <div class="lamp red" data-key="1"><div class="core"></div></div>
+    <div class="lamp yellow" data-key="2"><div class="core"></div></div>
+    <div class="lamp green" data-key="3"><div class="core"></div></div>
+  </div>
+  
+  <div class="buttons">
+    <button data-key="1">Merah 🔴</button>
+    <button data-key="2">Kuning 🟡</button>
+    <button data-key="3">Hijau 🟢</button>
+    <button data-key="0">Matikan</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const lamps = {
+    "1": document.querySelector('.lamp.red'),
+    "2": document.querySelector('.lamp.yellow'),
+    "3": document.querySelector('.lamp.green')
+  };
+
+  // Web Audio API untuk efek lucu
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playBeep(freqs, duration){
+    freqs.forEach((f, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.value = f;
+      gain.gain.value = 0.15;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + i*duration);
+      osc.stop(audioCtx.currentTime + (i+1)*duration);
+    });
+  }
+
+  const sounds = {
+    "1": () => playBeep([440, 660], 0.15), // Beep naik
+    "2": () => playBeep([880, 660, 990], 0.1), // Ding lucu
+    "3": () => playBeep([220, 330, 220], 0.12) // Boop turun-naik
+  };
+
+  function setLamp(key){
+    Object.values(lamps).forEach(el => el.classList.remove('active'));
+    if(lamps[key]){
+      lamps[key].classList.add('active');
+      sounds[key]?.();
+    }
+  }
+
+  function resetLamps(){
+    Object.values(lamps).forEach(el => el.classList.remove('active'));
+  }
+
+  window.addEventListener('keydown', (e)=>{
+    if(["1","2","3"].includes(e.key)) setLamp(e.key);
+    else if(e.key === "0" || e.key === " "){ resetLamps(); }
+  });
+
+  document.querySelectorAll('[data-key]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const k = btn.getAttribute('data-key');
+      if(k === "0") resetLamps();
+      else setLamp(k);
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
